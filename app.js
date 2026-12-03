@@ -166,3 +166,226 @@
   setInterval(save, 15000);
   window.addEventListener("beforeunload", save);
 })();
+/* =========================================
+   LNGI INCREMENTAL — BETA 2 BACKGROUNDS
+   ========================================= */
+
+(() => {
+    "use strict";
+
+    const BACKGROUNDS = [
+        { name: "Red", color: "#e53935" },
+        { name: "Orange", color: "#fb8c00" },
+        { name: "Yellow", color: "#fdd835" },
+        { name: "Green", color: "#43a047" },
+        { name: "Blue", color: "#2196f3" },
+        { name: "Purple", color: "#8e44ad" },
+        { name: "Pink", color: "#ec407a" },
+        { name: "Black", color: "#171717" },
+        { name: "Gray", color: "#808080" }
+    ];
+
+    const PC_BACKGROUNDS = [
+        "Red",
+        "Orange",
+        "Yellow",
+        "Green",
+        "Blue"
+    ];
+
+    const SAVE_KEY = "lngi.background";
+
+    const platform = navigator.userAgentData?.platform ||
+        navigator.platform || "";
+
+    const isPC = /Win|Mac|Linux|CrOS/i.test(platform);
+
+    let selectedBackground = "Blue";
+
+    function applyBackground(name) {
+        const background = BACKGROUNDS.find(item => item.name === name);
+
+        if (!background) return;
+
+        selectedBackground = name;
+
+        document.documentElement.style.setProperty(
+            "--game-background",
+            background.color
+        );
+
+        document.documentElement.style.setProperty(
+            "background-color",
+            background.color,
+            "important"
+        );
+
+        document.body.style.setProperty(
+            "background",
+            background.color,
+            "important"
+        );
+
+        try {
+            localStorage.setItem(SAVE_KEY, name);
+        } catch (error) {
+            console.warn("Could not save background:", error);
+        }
+
+        renderBackgrounds();
+    }
+
+    function createBackgroundTab() {
+        const style = document.createElement("style");
+
+        style.textContent = `
+            #lngiBackgroundTab {
+                position: fixed;
+                bottom: 20px;
+                left: 20px;
+                z-index: 9998;
+                background: #222;
+                color: white;
+                border: 2px solid white;
+                border-radius: 8px;
+                padding: 12px 18px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            #lngiBackgroundPanel {
+                position: fixed;
+                bottom: 75px;
+                left: 20px;
+                z-index: 9999;
+                width: min(320px, calc(100vw - 40px));
+                padding: 16px;
+                background: #222;
+                color: white;
+                border: 3px solid white;
+                border-radius: 12px;
+                box-shadow: 0 5px 20px #0008;
+                display: none;
+                text-align: center;
+            }
+
+            #lngiBackgroundPanel.open {
+                display: block;
+            }
+
+            #lngiBackgroundOptions {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+                margin-top: 15px;
+            }
+
+            .lngi-background-option {
+                min-height: 65px;
+                border: 3px solid white;
+                border-radius: 8px;
+                cursor: pointer;
+                color: white;
+                font-weight: bold;
+                text-shadow: 0 1px 3px black;
+            }
+
+            .lngi-background-option.selected {
+                outline: 4px solid #00e5ff;
+                outline-offset: 2px;
+            }
+
+            #lngiBackgroundPanel p {
+                font-size: 13px;
+            }
+        `;
+
+        document.head.appendChild(style);
+
+        const tab = document.createElement("button");
+        tab.id = "lngiBackgroundTab";
+        tab.textContent = "🎨 Backgrounds";
+
+        const panel = document.createElement("section");
+        panel.id = "lngiBackgroundPanel";
+
+        panel.innerHTML = `
+            <h2>Backgrounds</h2>
+            <p>Select your game background.</p>
+            <div id="lngiBackgroundOptions"></div>
+            <button id="lngiBackgroundClose">Close</button>
+        `;
+
+        document.body.append(tab, panel);
+
+        tab.addEventListener("click", () => {
+            panel.classList.toggle("open");
+        });
+
+        panel.querySelector("#lngiBackgroundClose")
+            .addEventListener("click", () => {
+                panel.classList.remove("open");
+            });
+    }
+
+    function renderBackgrounds() {
+        const container = document.getElementById(
+            "lngiBackgroundOptions"
+        );
+
+        if (!container) return;
+
+        container.replaceChildren();
+
+        const available = BACKGROUNDS.filter(background =>
+            !isPC || PC_BACKGROUNDS.includes(background.name)
+        );
+
+        available.forEach(background => {
+            const button = document.createElement("button");
+
+            button.className = "lngi-background-option";
+            button.textContent = background.name;
+            button.style.backgroundColor = background.color;
+
+            if (selectedBackground === background.name) {
+                button.classList.add("selected");
+            }
+
+            button.addEventListener("click", () => {
+                applyBackground(background.name);
+            });
+
+            container.appendChild(button);
+        });
+    }
+
+    function initializeBackgrounds() {
+        createBackgroundTab();
+
+        let savedBackground = "Blue";
+
+        try {
+            savedBackground = localStorage.getItem(SAVE_KEY) || "Blue";
+        } catch {}
+
+        const validBackground = BACKGROUNDS.some(
+            background => background.name === savedBackground
+        );
+
+        if (isPC && !PC_BACKGROUNDS.includes(savedBackground)) {
+            savedBackground = "Blue";
+        }
+
+        applyBackground(validBackground ? savedBackground : "Blue");
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            initializeBackgrounds
+        );
+    } else {
+        initializeBackgrounds();
+    }
+})();
