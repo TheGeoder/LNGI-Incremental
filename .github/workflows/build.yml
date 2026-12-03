@@ -1,4 +1,4 @@
-name: LNGI Incremental Beta 1
+name: LNGI Incremental Beta 2
 
 on:
   push:
@@ -200,6 +200,6 @@ jobs:
       - name: Upload EXE
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: LNGI-Incremental-beta.1-EXE
+          name: LNGI-Incremental-beta.2-EXE
           path: dist/*.exe
           if-no-files-found: error
